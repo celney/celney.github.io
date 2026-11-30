@@ -1,0 +1,235 @@
+
+\documentclass[12pt]{article}
+
+\usepackage[french]{babel}
+\usepackage{cmbright}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{fontawesome5}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage[sf]{libertine}
+\usepackage{microtype}
+\usepackage{paracol}
+\usepackage{supertabular}
+\usepackage{titlesec}
+
+\hypersetup{
+    colorlinks,
+    urlcolor=black,
+    linkcolor=black
+}
+
+% Géométrie
+\geometry{hmargin=1.75cm, vmargin=2.5cm}
+\columnratio{0.65, 0.35}
+\setlength\columnsep{0.05\textwidth}
+\setlength\parindent{0pt}
+\setlength\smallskipamount{8pt plus 3pt minus 3pt}
+\setlength\medskipamount{16pt plus 6pt minus 6pt}
+\setlength\bigskipamount{24pt plus 8pt minus 8pt}
+
+% Style
+\pagestyle{empty}
+
+\titleformat{\section}
+{\scshape\LARGE\raggedright}{}{0em}{}[\titlerule]
+
+\titlespacing{\section}{0pt}{\bigskipamount}{\smallskipamount}
+
+\newcommand{\heading}[2]{
+    \centering{\sffamily\Huge #1}\\
+    \smallskip{\large{#2}}
+}
+
+\newcommand{\entry}[4]{
+    {{\textbf{#1}}} \hfill #3 \\
+    #2 \hfill #4
+}
+
+\newcommand{\tableentry}[3]{
+    \textsc{#1} & #2
+    \expandafter\ifstrequal\expandafter{#3}{}{\\}{\\[6pt]}
+}
+
+\begin{document}
+
+\vspace*{\fill}
+
+\begin{paracol}{2}
+
+% Nom et présentation
+\heading{Céline LAUNEY }{
+    Etudiante à l'Université Laval,\\
+   Maîtrise science politique - Politique Internationale
+}
+
+\switchcolumn
+
+% Coordonnées
+\vspace{0.01\textheight}
+
+\begin{supertabular}{ll}
+    \footnotesize\faPhone & +33 ******** \\
+    \footnotesize\faEnvelope &
+    \href{mailto:celine.launey1@gmail.com}{celine.launey1@gmail.com} \\
+    \footnotesize\faLinkedin &
+    \href{https://www.linkedin.com/in/céline-launey-279729441}
+    {linkedin.com/in/celinelauney} \\
+\end{supertabular}
+
+\bigskip
+\switchcolumn*
+
+% Formation
+\section{Formation}
+
+\entry{Université de Lille}
+{Licence science politique}
+{Lille, France}
+{2023 -- 2026}
+
+\begin{itemize}[
+    noitemsep,
+    leftmargin=3.5mm,
+    rightmargin=0mm,
+    topsep=6pt
+]
+    \item Connaissances approndies en droit; science politique, économie et sociologie politique
+    \item Rédaction de synthèses
+\end{itemize}
+
+\medskip
+
+\entry{Echange universitaire à l'UQAC}
+{Baccalauréat Science Politique}
+{Chicoutimi, Québec}
+{2025 -- 2026}
+
+\medskip
+
+\entry{Lycée général}
+{Baccalauréat SES et Géopolitique}
+{Cherbourg, France}
+{2020 -- 2023}
+\switchcolumn
+
+% Compétences
+\section{Compétences}
+
+\begin{supertabular}{rl}
+    \tableentry{\footnotesize\faCode}
+    {R \textperiodcentered{} Ggplot}{}
+
+    \tableentry{}
+    {Méthodes Agiles \textperiodcentered{} Git \textperiodcentered{} Latex}{}
+
+    \tableentry{}{}{}
+
+    \tableentry{\footnotesize\faLanguage}
+    {Anglais \textperiodcentered{} Avancé}{}
+
+    \tableentry{}
+    {Français \textperiodcentered{} langue maternelle}{}
+
+    \tableentry{}
+    {Espagnol \textperiodcentered{} Intermédiaire}{}
+
+     \tableentry{}{}{}
+
+    \tableentry{\footnotesize\faEnvelope{}{}}
+    {Rédaction \textperiodcentered{} Avancé}{}
+    
+    \tableentry{}
+    {Outils numériques \textperiodcentered{} Avancé}{}
+
+    \tableentry{}
+    {Recherche \textperiodcentered{} Intermédiaire}{}
+
+\end{supertabular}
+
+\switchcolumn*
+
+% Expériences professionnelles
+\section{Expériences professionnelles}
+
+\entry{Stage}
+{Stagiaire,  cycle des eaux Agglomération du Cotentin}
+{Cherbourg, France}
+{2023 }
+
+\begin{itemize}[
+    noitemsep,
+    leftmargin=3.5mm,
+    rightmargin=0mm,
+    topsep=6pt
+\item Présentation des compétences développées.
+    \item Présentation des compétences développées.
+    \item Résultats obtenus et réalisations principales.
+\end{itemize}
+
+\medskip
+
+\entry{Agent mise en rayon }
+{travail d'été, INTERMARCHE}
+{Les Pieux, France}
+{2025 -- 2026}
+
+\begin{itemize}[
+    noitemsep,
+    leftmargin=3.5mm,
+    rightmargin=0mm,
+    topsep=6pt
+
+    \item Travailler efficacement
+    \item Travail d'Equipe
+    ]
+\end{itemize}
+
+\medskip
+
+\entry{Agent gare SNCF }
+{JO 2024}
+{Paris, France}
+{2024}
+
+\begin{itemize}[
+    noitemsep,
+    leftmargin=3.5mm,
+    rightmargin=0mm,
+    topsep=6pt
+
+]    
+\end {itemize}
+
+\switchcolumn
+
+% Centres d'intérêt
+\section{Centres d'intérêt}
+
+\begin{supertabular}{rl}
+    \tableentry{Culture}{Lecture}{}
+    \tableentry{}{Musique}{espace}
+
+    \tableentry{Activité}{Sport}{}
+    \tableentry{}{Promenade}{espace}
+\end{supertabular}
+
+\bigskip
+
+% Distinctions
+\section{Diplômes complémentaires}
+
+\begin{supertabular}{rl}
+    \tableentry{2022}{\textbf{PIX}}{}
+    
+
+    \tableentry{2016}{\textbf{PSC1}}{}
+    \tableentry{}{Diplôme de premiers secours}{espace}
+\end{supertabular}
+
+\end{paracol}
+
+\vspace*{\fill}
+
+\end{document}
