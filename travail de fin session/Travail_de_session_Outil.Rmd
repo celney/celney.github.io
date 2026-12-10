@@ -1,0 +1,320 @@
+---
+lang: fr
+pagetitle: "La criminalisation des mouvements lycéens dans les médias français en 2026"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    toc: false
+  pdf_document:
+    toc: false
+fontsize: 12pt
+geometry: margin=2.5cm
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage[T1]{fontenc}
+    \usepackage{mathptmx}
+    \usepackage[scaled=.92]{helvet}
+    \usepackage{xcolor}
+    \usepackage[normalem]{ulem}
+    \usepackage{setspace}
+    \usepackage{titlesec}
+    \usepackage{array}
+    \usepackage{float}
+    \usepackage{xurl}
+    \onehalfspacing
+    \pagestyle{empty}
+    \definecolor{vertoutil}{RGB}{56,118,29}
+    \newcommand{\outil}[1]{\textbf{\textcolor{vertoutil}{#1}}}
+    \newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+    \titleformat{\section}{\normalfont\bfseries\itshape}{}{0pt}{\uline}
+    \titleformat{\subsection}{\normalfont}{}{0pt}{\uline}
+    \titlespacing*{\section}{0pt}{18pt}{8pt}
+    \titlespacing*{\subsection}{0pt}{12pt}{6pt}
+    ```
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.align = "center", dpi = 150)
+library(ggplot2)
+latex <- knitr::is_latex_output()
+titre <- "La criminalisation des mouvements lycéens dans les médias français en 2026"
+
+# Nom d'outil en vert gras (marche en PDF et en HTML)
+outil <- function(x) if (latex) paste0("\\outil{", x, "}") else paste0('<span class="outil">', x, '</span>')
+
+tab_latex <- function(df, spec) {
+  esc <- function(x) gsub("([&%#_])", "\\\\\\1", x)
+  hdr <- paste0("\\textbf{", esc(names(df)), "}", collapse = " & ")
+  rows <- apply(df, 1, function(r) paste0(esc(r), collapse = " & "))
+  cat("\\begin{center}\n{\\sffamily\\footnotesize\\singlespacing\n",
+      "\\renewcommand{\\arraystretch}{1.2}\\setlength{\\tabcolsep}{3pt}\n",
+      "\\begin{tabular}{", spec, "}\n\\hline\n", hdr, " \\\\ \\hline\n",
+      paste0(rows, " \\\\ \\hline\n", collapse = ""),
+      "\\end{tabular}}\n\\end{center}\n", sep = "")
+}
+tab_html <- function(df, classe) {
+  cat('<table class="', classe, '">\n<thead><tr>',
+      paste0("<th>", names(df), "</th>", collapse = ""), "</tr></thead>\n<tbody>\n", sep = "")
+  for (i in seq_len(nrow(df)))
+    cat("<tr>", paste0("<td>", unlist(df[i, ]), "</td>", collapse = ""), "</tr>\n", sep = "")
+  cat("</tbody></table>\n")
+}
+tab1 <- data.frame(check.names = FALSE,
+  `Média / Article` = c("Le Dauphiné Libéré","Sud Ouest","Marianne","France 24","BFMTV","Le Point","Le Figaro Vox","Le Figaro","CNews","Le Parisien"),
+  `Mots-clés participant à la délégitimation et à la criminalisation` = c(
+    "« Violences », « dommages », « 207 millions d'euros », « violences urbaines »",
+    "« Itinéraire réduit », « cortège moins fourni », « toujours des heurts »",
+    "« Paradoxe », « établissements en bon état », « basculent dans la violence », « groupes extérieurs », « soutiens politiques »",
+    "« GTA VI », « flambée de violence », « élèves blessés », « professionnels blessés », « actions gravissimes »",
+    "« Violences urbaines », « manœuvre organisée », « LFI », « proxys », « ultragauche »",
+    "« Renseignements », « responsabilité », « LFI », « proxys », « ultragauche »",
+    "« Manipulation idéologique », « menace la République », « extrême gauche », « minorités radicales violentes », « sauvagerie »",
+    "« Violence inouïe », « casseurs », « pilleurs », « ultragauche », « affrontements », « jets de pavés », « cocktails Molotov »",
+    "« Violences urbaines », « auteurs », « dégradations », « pillages », « profil »",
+    "« violences ininterrompues », ligne rouge, ultra-gauche, heurts"),
+  `Objectifs / Effets produits` = c(
+    "Criminalisation indirecte par l'exposition du coût",
+    "Délégitimation par l'essoufflement du mouvement + focus sur les troubles a l'ordre",
+    "Délégitimation des revendications avec remise en question de la légitimité de la colère",
+    "Criminalisation par la violence + délégitimation avec sentiment que les jeunes se croient dans un jeu",
+    "Délégitimation politique : remise en cause de la volonté des lycéens de “manipuler” par la gauche",
+    "Delegitimation politique, presenter les lycéens comme manipuler par la gauche et l'ultra-gauche'",
+    "Disqualification idéologique ; délégitimation des discours critiques ; criminalisation morale de certaines expressions de gauche.",
+    "Criminalisation des éléments violents ; association de l'ultragauche aux troubles ; mise à distance des revendications sociales.",
+    "Criminalisation des acteurs impliqués ; individualisation de la menace ; association de la séquence protestataire à la délinquance et à l'insécurité.",
+    "Criminalisation par la violence ; ne mentionne pas les revendications ; delegitimation politique par affiliation a l'ultra-gauche"),
+  `Orientation du médias (source = integrersciencepo)` = c("Droite","Centre","Républicain / souverainiste depuis 2018","Centre","Droite","Droite","Droite","Droite","Extreme droite","Sans ligne politique claire")
+)
+tab2 <- data.frame(check.names = FALSE,
+  Recherche = as.character(1:9),
+  `Mots-clés recherchés` = c("jeunes manifestants AND casseurs","mouvements étudiants AND ultra-gauche","jeunesse mobilisée AND violences urbaines","activistes étudiants AND radicalisés","“Manifestations lycéennes” AND (illégales OR illégalité)","“Radicalisation de la jeunesse” OR “violences des jeunes”","“Manifestations étudiantes” AND (désordre OR économie)","“Jeunes manifestants” AND (blocage OR infrastructure stratégique)","“Mouvements de jeunesse” AND (criminalisation OR délégitimation)")
+)
+```
+
+```{css, echo=FALSE}
+body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5;
+       max-width: 17cm; margin: 0 auto; padding: 2cm 1cm; text-align: justify; color: #000; }
+h1 { font-size: 12pt; font-weight: bold; font-style: italic; text-decoration: underline;
+     margin: 1.6em 0 .6em; text-align: left; }
+h2 { font-size: 12pt; font-weight: normal; font-style: normal; text-decoration: underline;
+     margin: 1.1em 0 .5em; text-align: left; }
+p { margin: 0 0 .6em; }
+a { color: #0563c1; word-break: break-all; }
+.outil { color: #38761d; font-weight: bold; }
+.sectionV p { text-indent: 1.25cm; margin: 0; }
+.titre-doc { text-align: center; font-weight: bold; font-size: 14pt; margin: 0 0 1em; }
+.garde { text-align: center; min-height: 26cm; display: flex; flex-direction: column;
+         justify-content: space-between; border-bottom: 1px solid #999; margin-bottom: 2cm; line-height: 1.3; }
+.garde p { text-align: center; }
+.garde .gros { font-size: 20pt; font-weight: bold; }
+.garde img { width: 7.5cm; }
+table { border-collapse: collapse; margin: 1em auto; font-family: Arial, Helvetica, sans-serif;
+        font-size: 9pt; line-height: 1.25; }
+th, td { border: 1px solid #000; padding: 3px 6px; text-align: center; vertical-align: middle; }
+table.tab1 { width: 100%; } table.tab2 { width: 12cm; }
+img { max-width: 100%; }
+```
+
+```{r garde, results="asis"}
+logo <- file.exists("images/universite-laval.png")
+if (latex) {
+  entete <- if (logo) "\\includegraphics[width=7.5cm]{images/universite-laval.png}" else "{\\Large\\textbf{UNIVERSITÉ LAVAL}}"
+  cat(r"(\begin{titlepage}
+{\singlespacing
+\begin{center})", "\n", entete, r"(\\[1.2cm]
+{\large Faculté des sciences sociales}\\
+{[Département science politique ]}\\[2.8cm]
+{\LARGE\textbf{)", titre, r"(}}\\[2.8cm]
+Travail de session présenté à\\
+\textbf{[Adrien Cloutier]}\\[0.8cm]
+dans le cadre du cours\\
+\textbf{[Outils numérique en sciences sociales]}\\[1.4cm]
+par\\
+\textbf{Céline Launey]\\
+\vfill
+Université Laval\\[0pt]
+Automne 2026
+\end{center}}
+\end{titlepage}
+
+\begin{center}\textbf{\large )", titre, r"(}\end{center}
+)", sep = "")
+} else {
+  img <- if (logo) '<img src="images/universite-laval.png" alt="Université Laval">' else '<p><strong style="font-size:16pt">UNIVERSITÉ LAVAL</strong></p>'
+  cat('<div class="garde">\n<div>', img,
+      '<p>Faculté des sciences sociales<br>Département de science politique</p></div>\n',
+      '<p class="gros">', titre, '</p>\n',
+      '<div><p>Travail de session présenté à<br><strong>Adrien Cloutier </strong></p>',
+      '<p>dans le cadre du cours<br><strong>Outils numériques en sciences sociales</strong></p>',
+      '<p>par<br><strong>Céline LAUNEY</strong></p></div>\n',
+      '<p>Université Laval<br>Automne 2026</p>\n</div>\n',
+      '<p class="titre-doc">', titre, '</p>\n', sep = "")
+}
+```
+
+# I. Question de recherche
+
+En France, les mobilisations lycéennes constituent depuis plusieurs décennies une forme importante de mobilisation de la jeunesse. En occupant les rues, en bloquant leurs établissements et en organisant des manifestations, les lycéens cherchent avant tout à faire entendre leur revendication et à prendre part au débat public.
+
+En 2026, le phénomène a connu une dimension particulière dans un contexte de tensions sociales inouïes. De nouvelles mobilisations lycéennes débutent dès septembre pour dénoncer le manque de moyens dans les établissements, le système Parcoursup… (Mediapart, 2026) Le mouvement d’abord cantonné aux banlieues parisiennes et aux outremers s’étend à l'ensemble du territoire. Le mouvement devient un enjeu national qui suscite d’importantes réactions du gouvernement et des autorités publiques. Au fil des Actes du mouvement lycéen la société française se divise autour de la question des violences militantes et policières. Le gouvernement évoque une dérive du mouvement en « violence urbaine » ce qui déplace le mouvement vers des questions de sécurité et d’ordre public. (Le Monde, 2026)
+
+Dans le contexte, les médias ont joué un rôle fondamental dans la construction de l’image du mouvement et dans l’accentuation des tensions sociales. Les manifestations lycéennes constituent un terrain d’étude intéressant pour comprendre le rôle des médias dans le représentation des mouvements sociaux.
+
+**Dans quelles mesures les médias français contribuent-ils à la criminalisation et à la délégitimation des mouvements lycéens de 2026 ?**
+
+## Outil utilisé :
+
+`r outil("Claude")` : Formulation de ma question de recherche avec une demande : « formule une question de recherche sur le rôle des médias dans la criminalisation des mouvements lycéens en France en 2026 ». Sa réponse a été reformulée en « mixant » plusieurs des propositions données .
+
+\~pas un outil mais nécessaire pour la reproductibilité \~ :
+
+`r outil("Internet (Safari) + Médiapart")` : Pour avoir l’historique et le contexte des mobilisations avec la recherche « historique du mouvement lycéen » + historique a partir du dossier Mediapart « Du mouvement lycéen à l’explosion sociale »
+
+# II. Revue de littérature
+
+La littérature sur les mouvements sociaux étudie également la criminalisation des mouvements par les médias. Cette criminalisation désigne le processus de construction de la perception des actions de contestation comme des menaces à la sécurité interne, économique ou à l'ordre public plutôt que comme des revendications légitimes.
+
+Morris, Lester et Tegelberg (2025), analysent comment les médias en Australie, aux Etats-Unis et au Canada représentent les militants climatiques. Leur travaux présentent un mécanisme en deux temps qui consiste à présenter et étiqueter les contestations comme déviante. Puis d’amplifier le cadrage pour justifier la violence policière et judiciaire. Les médias sont le vecteur principal de ce mécanisme. Les auteurs reprennent l’étude de S.Hall pour aborder les liens entre représentation médiatique et enjeux de pouvoirs (Morris et al, 2025)
+
+R.Selmini insiste sur le fait que la criminalisation ne se réduit pas à l'adoption des lois et à la répression par le gouvernement. Il y a un mécanisme et un processus de stigmatisation qui dépolitisent les revendications et discrédite les personnes mobilisées. Les médias participent à une criminalisation symbolique qui transforme un désaccord politique en enjeu de sécurité (Selmini, 2023)
+
+Pour Patrick Frémeaux, les médias ont tendance à couvrir les actions militantes au travers du « protest paradigm » c’est-à-dire un ensemble de cadres narratifs qui dévalorisent et marginalisent les mouvements contestataires. La couverture médiatique n’est pas neutre mais participe à construire la représentation sociale et politique des mouvements.
+
+Une étude de M.Bisaro sur le traitement télévisuel des gilets jaunes montre comment la couverture médiatique a participe à construire l’événement atour de la « violence populaire ». Cette analyse permet de comprendre comment les médias français participent à associer les mobilisations collectives à des risques pour l’ordre public et la sécurité intérieure. (M.Bisaro, 2026)
+
+**Hypothèse 1 :** les médias participent à la construction des mobilisations sous l’angle du désordre public, des blocages et des interventions policières et donc de la menace pour la sécurité. (Attitude proactive)
+
+**Hypothèse 2 :** Les médias relaie juste les discours légitimant des politiques et des institutions sans défendre la cause des manifestants (Attitude passive)
+
+## Outil utilisé :
+
+`r outil("Consensus")` : Pour avoir un aperçu de la littérature académique sur mon sujet avec les grandes lignes des recherches actuelles et déjà effectué. Accès facile aux sources et aux documents derrière des paywalls car le Consensus est relié avec mes accès académiques.
+
+`r outil("Google Scholar")` : pour formuler mes hypothèses j’ai utilisé Google Scholar pour avoir un aperçu de la littérature académique sur la question de recherche. Ma recherche générale c’est faite en cherchant des mots clés comme : criminalisation ET mouvement sociaux ET médias (dans la recherche avancée)
+
+`r outil("Cairn.info")` : Utiliser pour avoir un aperçu de la littérature francophone sur le sujet avec des mots clés comme : « mouvement sociaux » + « médias » + « représentation »
+
+`r outil("Zotero")` : Pour organiser mes sources plus facilement car relié à Cairn et tous les autres
+
+# III. Collecte de données
+
+La méthodologie de recherche repose sur une analyse des archives médiatiques et une recherche au travers de journaux canadiens. La recherche se fait dans Eureka.ca et écarte volontairement les articles en soutien aux mouvements protestataire. Notre recherche porte sur seulement 10 articles et traite uniquement des articles publiés ces 3 derniers mois. La selection porte avant tout sur des articles dont la position figurait dans le titre avancé des mots comme « violences », « ultragauche »…
+
+Liste de 10 articles prélevés :
+
+BFMTV. (2026, 1 octobre). *Colère lycéenne : l’exécutif estime que le mouvement a basculé en violences urbaines et est une manœuvre organisée par LFI et ses proxys de l’ultragauche*. https://www.bfmtv.com/politique/gouvernement/colere-lyceenne-l-executif-estime-que-le-mouvement-a-bascule-en-violences-urbaines-et-est-une-man-uvre-organisee-par-lfi-et-ses-proxys-de-lultragauche_AV-202610010620.html
+
+CNews. (2026, 20 octobre). *Violences urbaines : voici le profil des auteurs des dégradations et pillages du…* https://www.cnews.fr/france/2026-10-20/violences-urbaines-voici-le-profil-des-auteurs-des-degradations-et-pillages-du
+
+France 24. (2026, 23 novembre). *« On n’est pas GTA VI » : Geffray fustige la flambée de violence dans les lycées*. https://www.france24.com/fr/france/20261123-on-n-est-pas-gta-vi-geffray-fustige-flambée-violence-lycées
+
+Le Dauphiné Libéré. (2026, 19 novembre). *Violences du 17 octobre : le coût des dommages estimé à 207 millions d’euros, selon France Assureurs*. https://www.ledauphine.com/social/2026/11/19/17-octobre-le-cout-des-violences-estime-a-207-millions-d-euros-selon-france-assureurs
+
+Le Figaro. (2026a, 26 novembre). *Éric Delbecque : « La violence symbolique, une manipulation idéologique qui menace la République »*. https://www.lefigaro.fr/vox/societe/eric-delbecque-la-violence-symbolique-une-manipulation-ideologique-qui-menace-la-republique-20261126
+
+Le Figaro. (2026b, 31 octobre). *Manifestations du 31 octobre : une mobilisation toujours dense, minée par la « violence inouïe » des casseurs d’ultragauche*. https://www.lefigaro.fr/actualite-france/manifestations-du-31-octobre-une-mobilisation-toujours-dense-minee-par-la-violence-inouie-des-casseurs-d-ultragauche-20261031
+
+Le Parisien (2026, 15 novembre). *« Un verrou a sauté » : une commissaire blessée le 17 octobre dénonce la banalisation de la violence contre les policiers*. https://www.leparisien.fr/faits-divers/un-verrou-a-saute-une-commissaire-blessee-le-17-octobre-denonce-la-banalisation-de-la-violence-contre-les-policiers-15-11-2026-LVQNT7AHMNEUDDILBJCRJGX6WM.php
+
+Le Point. (2026). *Blocage des lycées : les renseignements pointent la responsabilité de LFI et de ses proxys d’ultragauche*. https://www.lepoint.fr/societe/blocage-des-lycees-les-renseignements-pointent-la-responsabilite-de-lfi-et-de-ses-proxys-dultra-P7O5FSU5WJBNPMRIGYDT5MNSHY/
+
+Marianne. (2026). *Lycées bloqués : le paradoxe des établissements en bon état qui basculent dans la violence*. https://www.marianne.net/societe/education/lycees-bloques-le-paradoxe-des-etablissements-en-bon-etat-qui-basculent-dans-la-violence
+
+Sud Ouest. (2026). *Bordeaux : itinéraire réduit et cortège moins fourni pour ce nouveau samedi de manifestation, et toujours des heurts*. https://www.sudouest.fr/gironde/bordeaux/bordeaux-itineraire-reduit-et-cortege-moins-fourni-pour-ce-nouveau-samedi-de-manifestation-et-toujours-des-heurts-31709107.php
+
+## Analyse des 10 articles
+
+```{r tableau1, results="asis"}
+if (latex) tab_latex(tab1, "|C{2.4cm}|C{4.4cm}|C{5.0cm}|C{3.2cm}|") else tab_html(tab1, "tab1")
+```
+
+## Outils utilisés
+
+`r outil("Eurêka.ca")` : Pour la collecte de données médiatiques j’ai utilisé Eurêka pour faire ressortir plusieurs stratégies de représentation des mouvements de la jeunesse en France. Ma collecte s’est effectuée au travers de 9 recherches toutes cibles en Europe. (FR) et filtres au 3 dernier mois. (Voir tableau)
+
+`r outil("Factiva")` : Pour compléter la recherche menée sur Eurêka et faire sortir les articles qui délégitiment les mouvements de la jeunesse sous l’angle des coûts, des casses… Ma recherche s’est effectuée au travers de 9 recherches de mots clés (voir tableau), en Europe et pour les 3 derniers mois.
+
+```{r tableau2, results="asis"}
+if (latex) tab_latex(tab2, "|C{2cm}|m{9.5cm}|") else tab_html(tab2, "tab2")
+```
+
+`r outil("Excel")` : Fabrication des tableaux de suivi de collecte et suivi d’analyse des articles (mot clés, orientation…)
+
+# IV. Visualisation des données
+
+```{r donnees}
+medias <- data.frame(
+  media = c("Le Dauphiné Libéré", "Sud Ouest", "Marianne", "France 24",
+            "BFMTV", "Le Point", "Le Figaro Vox", "Le Figaro",
+            "CNews", "Le Parisien"),
+  orientation = c("Droite", "Centre", "Républicain", "Centre",
+                  "Droite", "Droite", "Droite", "Droite",
+                  "Extrême droite", "Sans ligne claire")
+)
+registres <- data.frame(
+  media = medias$media,
+  score = c(1, 2, 3, 1, 3, 2, 4, 3, 1, 3)
+)
+g1 <- ggplot(registres, aes(x = media, y = score)) +
+  geom_col(fill = "firebrick") +
+  coord_flip() +
+  labs(title = "Nombre de registres de délégitimation par média",
+       x = "Média", y = "Nombre de registres (sur 4)")
+g2 <- ggplot(medias, aes(x = orientation)) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Orientation politique des médias",
+       x = "Orientation", y = "Nombre de médias")
+```
+
+```{r graphiques, fig.pos="H", out.width="100%", fig.width=11, fig.height=3.6}
+library(grid)
+grid.newpage()
+pushViewport(viewport(layout = grid.layout(1, 2)))
+print(g1, vp = viewport(layout.pos.row = 1, layout.pos.col = 1))
+print(g2, vp = viewport(layout.pos.row = 1, layout.pos.col = 2))
+```
+
+`r outil("R et GGplot2")` : R et son package ggplot2 ont été utilisés pour organiser et visualiser les données collectées dans le tableaux excel ci-dessus. Les graphiques ont été codés avec le package ggplot2 de R à partir des données issues de Eurêka et Factiva.
+
+`r outil("Claude")` a été utilisé en complément pour la création de la base de données pour être sûre d’avoir une base solide pour la création des graphiques avec ggplot.  Le prompt demande était le suivant : « Avec le tableau que je te donne [tableau de collecte de données ci-dessus] crée une base de données assez simple en R pour pouvoir faire 2 graphiques avec ggplot : 1 - une base de données avec les orientations politiques des medias ET 2- une base données avec 4 mécanismes étant la criminalisation, l'utilisation d'un cadrage politique avec "LFI", "l'ultragauche", délégitimisation politique des actions et l'omniprésence de la violence. 
+
+# V. Discussion du choix des outils
+
+\setlength{\parindent}{1.25cm}\setlength{\parskip}{0pt}
+
+::: {.sectionV}
+
+Ma recherche s’est appuyée sur des outils numériques au différentes étapes du cycle. Nous pouvons analyser ces outils du point de vue des 6 critères de sélection et la façon dont ils répondent aux besoins rencontrés lors du cycle de la recherche de manière efficace et complémentaire. Ces outils ont été sélectionné pour répondre le plus possible aux valeurs de la science définies par KKV (Réplicabilité, transparence, la méthode… )
+
+Tout d’abord, pour l’étape de la **question de recherche,** j'ai choisi d’utiliser l'Intelligence Artificielle `r outil("Claude")` pour reformuler une question de recherche à partir d’idées proposées. Le besoin ici était une reformulation pour avoir une problématique bien posée dans ma question et non de trouver la question de recherche. Ainsi, bien que Claude ait une accessibilité limitée, la flexibilité de sa version gratuite était amplement nécessaire pour le besoin auquel il répondait. Sa popularité et sa communauté sont grandissantes dans le monde de la recherche, il sera bientôt omniprésent dans la communauté scientifique. Néanmoins, j’ai préféré limiter mon utilisation à des demandes purement de formulation et non de génération d'idées. En effet, du point de vue de la transparence et de la réplicabilité, il existe certaines limites et réserves. Les propositions sont rarement les mêmes et niveau transparence, l’IA représente un risque de plagiat car elle indique rarement ses sources complètes
+
+De plus, pour l’étape de la **théorie et de la recherche documentaire,** j’ai choisi d’utiliser plusieurs outils comme `r outil("Cairn.info")`, `r outil("Google Scholar")` et `r outil("Consensus")`. Mes accès académiques me permettent de dépasser le principal défaut de ces outils qui est l’accessibilité. Cairn permet de répondre au besoin de dépasser la domination de la littérature anglophone dans les propositions de Consensus. Google Scholar propose également de la littérature francophone mais mon choix est purement personnelle et subjective, je ne suis pas adepte de la configuration de la plateforme Google Scholar. Cairn apporte, selon moi, une plus grande flexibilité dans la recherche notamment avec des fonctionnalités IA, recherche avancée etc... En matière de transparence, le processus de sélection des revues est difficilement trouvable notamment pour Consensus et Google Scholar. Néanmoins, les articles publiés sont identifiables, cités. Les 3 outils sont compatibles avec des outils de gestion de sources comme Zotero, ce qui garantit la réplicabilité de la science.
+
+`r outil("Zotero")`, en effet, répond de manière efficace à un besoin très précis, celui de s’assurer d’une bonne gestion des références pour garantir la reproductibilité du travail et le respect du droit d’auteur. Il a une bonne accessibilité avec une version gratuite des fonctions principales. Il est compatible avec de nombreux outils de littératures scientifiques. Zotero permet ainsi une bonne transparence et une productibilité de la recherche qui est nécessaire et fondamentale à la recherche scientifique.
+
+`r outil("Factiva")` et `r outil("Eurêka")` répondent aux mêmes besoins de collecte de données médiatiques lors de ma recherche. Encore une fois un des principaux défaut de ces outils est l’accessibilité mais l’accès académique permet de dépasser le coût d'accès. Leur communautés et leur popularité sont importantes dans le champ académique ce qui m’a poussé à les choisir. De plus, ils permettent une bonne transparence de la recherche avec des recherches avancées et des sources définies. Néanmoins, pour avoir les mêmes résultats nécessaires à cette reproductibilité il est nécessaire de conserver les mots clés utilisés. Il est plus facile de conserver les titres, les dates et les auteurs pour s’assurer de la bonne réplicabilité. Les deux outils sont globalement similaires pour l’utilisation que j’ai eu à en faire de recherche de médias français. J’ai néanmoins trouvé l’interface de FActiva plus agréable et plus simple d’utilisation que celle d’Eureka. Pour mes futures recherches, j‘aurai plus tendance à me tourner vers Factiva. Sa flexibilité est primordiale car elle repose sur une diversité de sources médiatiques, de zones géographiques et des périodes historiques couvertes.
+
+`r outil("Excel")` a été utilisé pour la visualisation « grossière des données » et pour le suivi de recherche notamment pour les mt clés utilise dans Factiva et Eurêka. Le logiciel est disponible mais l’accès académique permet de faciliter son utilisation complète, Il a une communauté gigantesque car il est très réputé dans le traitement et la gestion des données avec des fonctionnalités très pratiques de formule, de calcul, de classement… Pour ce qui est de la réplicabilité, le risque est de faire une organisation de données très complexe difficilement compréhensible par d’autre personne, Néanmoins bien documenté qui permet de comprendre le suivi de l’analyse des données
+
+Enfin `r outil("R")` et son package `r outil("ggplot2")` présentent des avantages au regard des critères de sélection des outils. R est un logiciel libre et gratuit donc avec une accessibilité quasi illimitée. Il bénéficie d’une popularité importante dans la communauté scientifique et une grande communauté d'utilisateurs. Il répond à la philosophie de la recherche en prônant la transparence et le partage de son code.
+
+L’utilisation de ces outils a donc été réfléchie pour répondre aux besoins rencontrés pendant ma recherche mais également pour suivre les valeurs de la science de KKV.
+
+:::
+
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+# Bibliographie
+
+Darame, M. et Segaunes, N. (2 octobre 2026), Le Monde, « Le gouvernement dans l'engrenage d'une mobilisation lycéenne hors de contrôle » https://www.lemonde.fr/politique/article/2026/10/02/le-gouvernement-dans-l-engrenage-d-une-mobilisation-lyceenne-hors-de-controle_6786859_823448
+
+Frémeaux, P. (2026). Criminalisation des mouvements écologistes activistes. Après l'écocide : Histoire, sciences et philosophies d’une séparation avec le vivant. Décoloniser la terre ? (p. 499-501). Éditions Frémeaux & Associés. https://shs.cairn.info/apres-lecocide-histoire-sciences-et-philosophies-d-une-separation-avec-le-vivant-decoloniser-la-terre--9782382834053-page-499?lang=fr.
+
+Goanec, M. (2026, 29 septembre). La mobilisation dans les lycées monte en puissance, portée par la banlieue parisienne. Mediapart. https://www.mediapart.fr/journal/france/290926/la-mobilisation-dans-les-lycees-monte-en-puissance-portee-par-la-banlieue-parisienne
+
+Meyer Bisaro, V. (2026). “Popular Violence, Neoliberal-Authoritarian Ideology, and Illusio in the Journalistic Field: Television Coverage of the Gilets Jaunes (Yellow Vests), France, 2018.” CUHSO, 36(1), 1–44
+
+Morris, H. E., Lester, L. et Tegelberg, M. (2025). Policing the Climate Crisis: Media Fearmongering and State Repression of Climate Protesters in Australia, Canada, and the United States Within the Post-2016 Conjuncture
